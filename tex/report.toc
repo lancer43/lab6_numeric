@@ -1,0 +1,15 @@
+\babel@toc {russian}{}\relax 
+\contentsline {section}{\numberline {1}Формулировка задачи и её формализация}{2}{section.1}%
+\contentsline {section}{\numberline {2}Алгоритм метода и условия его применимости}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Степенной метод с нормировкой}{2}{subsection.2.1}%
+\contentsline {section}{\numberline {3}Предварительный анализ задачи}{3}{section.3}%
+\contentsline {section}{\numberline {4}Проверка условий применимости метода}{3}{section.4}%
+\contentsline {section}{\numberline {5}Тестовый пример с детальными расчётами}{3}{section.5}%
+\contentsline {section}{\numberline {6}Подготовка контрольных тестов}{4}{section.6}%
+\contentsline {section}{\numberline {7}Модульная структура программы}{4}{section.7}%
+\contentsline {section}{\numberline {8}Численный анализ решения задачи}{5}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Эксперимент 1: влияние отделимости}{5}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Эксперимент 2: проверка точности по СЧ и СВ}{6}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Эксперимент 3: устойчивость при возмущении}{7}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Эксперимент 4: влияние коэффициента перекоса и отделимости}{8}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Краткие выводы}{8}{section.9}%
