@@ -25,6 +25,7 @@ struct SeparabilityResult {
     double residual; // достигнутая невязка
     double ratio_no_shift; // контроль: отношение |lambda_2 / lambda_1| для обычного степенного метода
     size_t iterations_no_shift; // контроль: число итераций обычного степенного метода (без сдвига)
+    double ratio_natural; // отделимость без сдвига: отношение |lambda_{n-1} / lambda_n| (это уже СЧ матрицы A, а не B)
 };
 
 /**
@@ -414,7 +415,7 @@ void SaveSeparabilityToCSV(const std::vector<SeparabilityResult>& results, const
         return;
     }
     
-    file << "separability_ratio;iterations;eigenvalue;residual;ratio_no_shift;iterations_no_shift\n";
+    file << "separability_ratio;iterations;eigenvalue;residual;ratio_no_shift;iterations_no_shift;ratio_natural\n";
     for (const auto& r : results) {
         file << std::scientific << std::setprecision(6)
              << r.separability_ratio << ";"
@@ -422,7 +423,8 @@ void SaveSeparabilityToCSV(const std::vector<SeparabilityResult>& results, const
              << r.eigenvalue << ";"
              << r.residual << ";"
              << r.ratio_no_shift << ";"
-             << r.iterations_no_shift << "\n";
+             << r.iterations_no_shift << ";"
+             << r.ratio_natural << "\n";
     }
     
     file.close();
@@ -522,6 +524,9 @@ void RunExperiment1() {
         
         // отношение отделимости для метода со сдвигом
         double separability_ratio = std::abs(lambda_prev_min - mu) / std::abs(lambda_min - mu);
+
+        // та же отделимость, но без вычитания сдвига: это уже СЧ самой матрицы A, а не B
+        double ratio_natural = std::abs(lambda_prev_min / lambda_min);
         
         // применяем степенной метод со сдвигом
         EigenSolverResult solver_result = PowerMethodMinWithShift(A, DEFAULT_EPSILON, MAX_ITERATIONS);
@@ -540,10 +545,12 @@ void RunExperiment1() {
         exp_result.residual = solver_result.residual;
         exp_result.ratio_no_shift = ratio_no_shift;
         exp_result.iterations_no_shift = plain_result.iterations;
+        exp_result.ratio_natural = ratio_natural;
         results.push_back(exp_result);
-        
+
         std::cout << "lambda_{n-1} = " << lambda_prev_min 
                   << ", ratio = " << exp_result.separability_ratio
+                  << ", ratio_natural = " << exp_result.ratio_natural
                   << ", iterations = " << solver_result.iterations
                   << ", converged = " << (solver_result.converged ? "yes" : "no")
                   << ", no shift: ratio = " << exp_result.ratio_no_shift
