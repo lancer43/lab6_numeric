@@ -11,5 +11,6 @@
 \contentsline {subsection}{\numberline {8.1}Эксперимент 1: влияние отделимости}{5}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Эксперимент 2: проверка точности по СЧ и СВ}{6}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}Эксперимент 3: устойчивость при возмущении}{7}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Эксперимент 4: влияние коэффициента перекоса и отделимости}{8}{subsection.8.4}%
-\contentsline {section}{\numberline {9}Краткие выводы}{8}{section.9}%
+\contentsline {subsection}{\numberline {8.4}Эксперимент 4.1: зазор фиксирован, меняется перекос}{8}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Эксперимент 4.2: перекос фиксирован, меняется зазор}{9}{subsection.8.5}%
+\contentsline {section}{\numberline {9}Краткие выводы}{10}{section.9}%

@@ -7,7 +7,6 @@ plt.rcParams['font.size'] = 12
 plt.rcParams['axes.labelsize'] = 13
 plt.rcParams['axes.titlesize'] = 14
 
-
 def plot_separability():
     """Эксперимент 1: число итераций от отношения отделимости.
 
@@ -60,8 +59,6 @@ def plot_separability():
     plt.legend(loc='upper left')
     plt.tight_layout()
     plt.savefig('./png/plot_1_separability.png', dpi=300, bbox_inches='tight')
-    plt.show()
-
 
 def plot_accuracy():
     df = pd.read_csv('./csv/accuracy_experiment.csv', sep=';')
@@ -86,8 +83,6 @@ def plot_accuracy():
     plt.grid(True, which="both", linestyle='--', alpha=0.7)
     plt.tight_layout()
     plt.savefig('./png/plot_2_accuracy.png', dpi=300, bbox_inches='tight')
-    plt.show()
-
 
 def plot_stability():
     df = pd.read_csv('./csv/stability_experiment.csv', sep=';')
@@ -114,7 +109,6 @@ def plot_stability():
     plt.grid(True, which="both", linestyle='--', alpha=0.7)
     plt.tight_layout()
     plt.savefig('./png/plot_3_stability.png', dpi=300, bbox_inches='tight')
-    plt.show()
 
 
 def plot_skew_fixed_gap():
@@ -149,8 +143,6 @@ def plot_skew_fixed_gap():
     plt.grid(True, which='both', linestyle='--', alpha=0.7)
     plt.tight_layout()
     plt.savefig('./png/plot_4a_skew.png', dpi=300, bbox_inches='tight')
-    plt.show()
-
 
 def plot_separability_fixed_skew():
     """Эксперимент 4.2: коэффициент перекоса фиксирован, меняется зазор."""
@@ -196,8 +188,6 @@ def plot_separability_fixed_skew():
     plt.grid(True, which='both', linestyle='--', alpha=0.7)
     plt.tight_layout()
     plt.savefig('./png/plot_4b_separability.png', dpi=300, bbox_inches='tight')
-    plt.show()
-
 
 if __name__ == "__main__":
     print("Построение графиков...")
