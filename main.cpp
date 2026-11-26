@@ -23,6 +23,8 @@ struct SeparabilityResult {
     size_t iterations; // число итераций до сходимости
     double eigenvalue; // найденное минимальное собственное число
     double residual; // достигнутая невязка
+    double ratio_no_shift; // контроль: отношение |lambda_2 / lambda_1| для обычного степенного метода
+    size_t iterations_no_shift; // контроль: число итераций обычного степенного метода (без сдвига)
 };
 
 /**
@@ -412,13 +414,15 @@ void SaveSeparabilityToCSV(const std::vector<SeparabilityResult>& results, const
         return;
     }
     
-    file << "separability_ratio;iterations;eigenvalue;residual\n";
+    file << "separability_ratio;iterations;eigenvalue;residual;ratio_no_shift;iterations_no_shift\n";
     for (const auto& r : results) {
         file << std::scientific << std::setprecision(6)
              << r.separability_ratio << ";"
              << r.iterations << ";"
              << r.eigenvalue << ";"
-             << r.residual << "\n";
+             << r.residual << ";"
+             << r.ratio_no_shift << ";"
+             << r.iterations_no_shift << "\n";
     }
     
     file.close();
@@ -521,6 +525,12 @@ void RunExperiment1() {
         
         // применяем степенной метод со сдвигом
         EigenSolverResult solver_result = PowerMethodMinWithShift(A, DEFAULT_EPSILON, MAX_ITERATIONS);
+
+        // контрольное сравнение: обычный степенной метод на той же матрице.
+        // он ищет максимальное по модулю СЧ, поэтому его скорость задаёт отношение
+        // двух старших СЧ: q_ord = |lambda_2 / lambda_1|
+        EigenSolverResult plain_result = PowerMethodMax(A, DEFAULT_EPSILON, MAX_ITERATIONS);
+        const double ratio_no_shift = std::abs(eigenvalues[1] / eigenvalues[0]);
         
         // сохраняем результат
         SeparabilityResult exp_result;
@@ -528,12 +538,16 @@ void RunExperiment1() {
         exp_result.iterations = solver_result.iterations;
         exp_result.eigenvalue = solver_result.eigenvalue;
         exp_result.residual = solver_result.residual;
+        exp_result.ratio_no_shift = ratio_no_shift;
+        exp_result.iterations_no_shift = plain_result.iterations;
         results.push_back(exp_result);
         
         std::cout << "lambda_{n-1} = " << lambda_prev_min 
                   << ", ratio = " << exp_result.separability_ratio
                   << ", iterations = " << solver_result.iterations
-                  << ", converged = " << (solver_result.converged ? "yes" : "no") << "\n";
+                  << ", converged = " << (solver_result.converged ? "yes" : "no")
+                  << ", no shift: ratio = " << exp_result.ratio_no_shift
+                  << ", iterations = " << exp_result.iterations_no_shift << "\n";
     }
     
     SaveSeparabilityToCSV(results, "./csv/separability_experiment.csv");
