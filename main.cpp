@@ -12,14 +12,6 @@ inline constexpr double DEFAULT_EPSILON = 1e-12; // точность по умо
 inline constexpr size_t MAX_ITERATIONS = 1000000; // максимальное число итераций
 inline constexpr double PERTURBATION_NORM = 1e-4; // норма возмущения для исследования устойчивости
 
-// --- enum class для типов экспериментов ---
-enum class ExperimentType {
-    Separability, // влияние отделимости на сходимость
-    Accuracy, // проверка точности от заданной epsilon
-    Stability, // устойчивость при возмущении матрицы
-    SkewAndSeparability // влияние коэффициента перекоса и отделимости на устойчивость
-};
-
 // --- структуры для результатов экспериментов ---
 
 /**
@@ -231,14 +223,14 @@ double ComputeSkewCoefficient(const Matrix<double>& s, size_t p) {
 
 /**
  * @brief степенной метод с нормировкой для поиска максимального по модулю собственного числа
- * @param a матрица A
+ * @param A матрица A
  * @param epsilon точность остановки
  * @param max_iter максимальное число итераций
  * @return результат степенного метода
  * @details использует нормировку по бесконечной норме с сохранением знака mu_k (формула 45 из лекции)
  */
-EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAULT_EPSILON, size_t max_iter = MAX_ITERATIONS) {
-    size_t n = a.GetRows();
+EigenSolverResult PowerMethodMax(const Matrix<double>& A, double epsilon = DEFAULT_EPSILON, size_t max_iter = MAX_ITERATIONS) {
+    size_t n = A.GetRows();
     EigenSolverResult result;
     result.converged = false;
     
@@ -248,7 +240,7 @@ EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAU
     
     for (size_t iter = 0; iter < max_iter; ++iter) {
         // y_new = A * y
-        std::vector<double> y_new = a * y;
+        std::vector<double> y_new = A * y;
         
         // находим элемент с максимальным модулем и сохраняем его знак (формула 45)
         size_t max_idx = 0;
@@ -257,7 +249,7 @@ EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAU
                 max_idx = i;
             }
         }
-        double mu = y_new[max_idx]; // сохраняем знак!
+        double mu = y_new[max_idx];
         
         if (std::abs(mu) < 1e-15) {
             break; // матрица вырождена
@@ -271,8 +263,8 @@ EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAU
         // mu_k -> lambda_1 (формула 50 из лекции)
         lambda = mu;
         
-        // вычисляем невязку ||A*y - lambda*y||_2 / ||y||_2 (формула 89)
-        std::vector<double> a_y = a * y_new;
+        // вычисляем апостериорную оценку ||A*y - lambda*y||_2 / ||y||_2 (формула 89)
+        std::vector<double> a_y = A * y_new;
         std::vector<double> residual_vec = a_y - lambda * y_new;
         double residual = VecNorm2(residual_vec) / VecNorm2(y_new);
         
@@ -290,7 +282,7 @@ EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAU
     }
     
     // если не сошелся за max_iter итераций
-    std::vector<double> a_y = a * y;
+    std::vector<double> a_y = A * y;
     std::vector<double> residual_vec = a_y - lambda * y;
     double residual = VecNorm2(residual_vec) / VecNorm2(y);
     
@@ -305,18 +297,18 @@ EigenSolverResult PowerMethodMax(const Matrix<double>& a, double epsilon = DEFAU
 
 /**
  * @brief степенной метод со сдвигом для поиска минимального по модулю собственного числа
- * @param a матрица A
+ * @param A матрица A
  * @param epsilon точность остановки
  * @param max_iter максимальное число итераций
  * @return результат степенного метода
  * @details строит матрицу B = A - mu * E, где mu = ||A||_inf, применяет степенной метод к B,
  *          затем восстанавливает собственное число A: lambda_A = lambda_B + mu
  */
-EigenSolverResult PowerMethodMinWithShift(const Matrix<double>& a, double epsilon = DEFAULT_EPSILON, size_t max_iter = MAX_ITERATIONS) {
-    size_t n = a.GetRows();
+EigenSolverResult PowerMethodMinWithShift(const Matrix<double>& A, double epsilon = DEFAULT_EPSILON, size_t max_iter = MAX_ITERATIONS) {
+    size_t n = A.GetRows();
     
     // сдвиг mu = ||A||_inf (гарантирует mu > lambda_1 для положительно определённой матрицы)
-    double shift = a.NormInf();
+    double shift = A.NormInf();
     
     // создаем единичную матрицу E
     Matrix<double> e(n, n);
@@ -325,7 +317,7 @@ EigenSolverResult PowerMethodMinWithShift(const Matrix<double>& a, double epsilo
     }
     
     // B = A - mu * E
-    Matrix<double> b = a - shift * e;
+    Matrix<double> b = A - shift * e;
     
     // применяем степенной метод к B
     EigenSolverResult result_b = PowerMethodMax(b, epsilon, max_iter);
@@ -334,20 +326,6 @@ EigenSolverResult PowerMethodMinWithShift(const Matrix<double>& a, double epsilo
     result_b.eigenvalue += shift;
     
     return result_b;
-}
-
-/**
- * @brief вычисление невязки для собственного числа и вектора
- * @param a матрица A
- * @param eigenvalue собственное число
- * @param eigenvector собственный вектор
- * @return невязка ||A*x - lambda*x||_2 / ||x||_2
- */
-double ComputeResidual(const Matrix<double>& a, double eigenvalue, const std::vector<double>& eigenvector) {
-    std::vector<double> a_x = a * eigenvector;
-    std::vector<double> lambda_x = eigenvalue * eigenvector;
-    std::vector<double> residual_vec = a_x - lambda_x;
-    return VecNorm2(residual_vec) / VecNorm2(eigenvector);
 }
 
 // --- вспомогательные функции ---
@@ -533,16 +511,16 @@ void RunExperiment1() {
         // генерируем симметричную матрицу
         Matrix<double> q = GenerateOrthogonalMatrix(n, 42);
         Matrix<double> lambda_mat = GenerateDiagonalMatrix(eigenvalues);
-        Matrix<double> a = GenerateSymmetricMatrix(q, lambda_mat);
+        Matrix<double> A = GenerateSymmetricMatrix(q, lambda_mat);
         
         // вычисляем сдвиг mu = ||A||_inf
-        double mu = a.NormInf();
+        double mu = A.NormInf();
         
         // отношение отделимости для метода со сдвигом
         double separability_ratio = std::abs(lambda_prev_min - mu) / std::abs(lambda_min - mu);
         
         // применяем степенной метод со сдвигом
-        EigenSolverResult solver_result = PowerMethodMinWithShift(a, DEFAULT_EPSILON, MAX_ITERATIONS);
+        EigenSolverResult solver_result = PowerMethodMinWithShift(A, DEFAULT_EPSILON, MAX_ITERATIONS);
         
         // сохраняем результат
         SeparabilityResult exp_result;
@@ -579,7 +557,7 @@ void RunExperiment2() {
     // генерируем симметричную матрицу
     Matrix<double> q = GenerateOrthogonalMatrix(n, 42);
     Matrix<double> lambda_mat = GenerateDiagonalMatrix(eigenvalues);
-    Matrix<double> a = GenerateSymmetricMatrix(q, lambda_mat);
+    Matrix<double> A = GenerateSymmetricMatrix(q, lambda_mat);
     
     // точный собственный вектор для минимального СЧ — последний столбец Q
     std::vector<double> exact_eigenvector(n);
@@ -594,7 +572,7 @@ void RunExperiment2() {
         double epsilon = std::pow(10.0, exp);
         
         // применяем степенной метод со сдвигом
-        EigenSolverResult solver_result = PowerMethodMinWithShift(a, epsilon, MAX_ITERATIONS);
+        EigenSolverResult solver_result = PowerMethodMinWithShift(A, epsilon, MAX_ITERATIONS);
         
         // вычисляем фактическую ошибку СЧ
         double actual_error = std::abs(solver_result.eigenvalue - exact_lambda_min);
@@ -638,7 +616,7 @@ void RunExperiment3() {
     // генерируем симметричную матрицу
     Matrix<double> q = GenerateOrthogonalMatrix(n, 42);
     Matrix<double> lambda_mat = GenerateDiagonalMatrix(eigenvalues);
-    Matrix<double> a = GenerateSymmetricMatrix(q, lambda_mat);
+    Matrix<double> A = GenerateSymmetricMatrix(q, lambda_mat);
     
     // получаем точный собственный вектор для минимального СЧ (последний столбец Q)
     std::vector<double> exact_eigenvector(n);
@@ -656,7 +634,7 @@ void RunExperiment3() {
         Matrix<double> delta_a = GeneratePerturbationMatrix(n, pert_norm, 123);
         
         // возмущенная матрица A_pert = A + delta_A
-        Matrix<double> a_pert = a + delta_a;
+        Matrix<double> a_pert = A + delta_a;
         
         // применяем степенной метод со сдвигом к возмущенной матрице
         EigenSolverResult solver_result = PowerMethodMinWithShift(a_pert, DEFAULT_EPSILON, MAX_ITERATIONS);
@@ -729,7 +707,7 @@ void RunExperiment4() {
             Matrix<double> lambda_mat = GenerateDiagonalMatrix(eigenvalues);
             
             // генерируем несимметричную матрицу
-            Matrix<double> a = GenerateNonSymmetricMatrix(q1, q2, lambda_mat, cond_num);
+            Matrix<double> A = GenerateNonSymmetricMatrix(q1, q2, lambda_mat, cond_num);
             
             // создаем матрицу S для вычисления коэффициента перекоса
             Matrix<double> d(n, n);
@@ -751,7 +729,7 @@ void RunExperiment4() {
             // вносим возмущение с ФИКСИРОВАННОЙ абсолютной нормой (без масштабирования)
             constexpr double pert_norm = 1e-4;
             Matrix<double> delta_a = GeneratePerturbationMatrix(n, pert_norm, 456);
-            Matrix<double> a_pert = a + delta_a;
+            Matrix<double> a_pert = A + delta_a;
             
             // применяем степенной метод со сдвигом к возмущенной матрице
             EigenSolverResult solver_result = PowerMethodMinWithShift(a_pert, DEFAULT_EPSILON, MAX_ITERATIONS);
@@ -781,36 +759,6 @@ void RunExperiment4() {
     
     SaveStabilityToCSV(results, "./csv/skew_separability_experiment.csv");
     std::cout << "результаты сохранены в ./csv/skew_separability_experiment.csv\n\n";
-}
-
-/**
- * @brief демонстрация поиска максимального и минимального собственных чисел
- * @details для матрицы 3x3 с известными собственными числами
- *          выводим результаты степенного метода с нормировкой и со сдвигом
- */
-void RunDemo() {
-    std::cout << "=== демонстрация: поиск максимального и минимального СЧ ===\n";
-    
-    // матрица 3x3 с собственными числами 10, 5, 2
-    std::vector<double> eigenvalues = {10.0, 5.0, 2.0};
-    Matrix<double> q = GenerateOrthogonalMatrix(3, 42);
-    Matrix<double> lambda_mat = GenerateDiagonalMatrix(eigenvalues);
-    Matrix<double> a = GenerateSymmetricMatrix(q, lambda_mat);
-    
-    std::cout << "матрица A:\n";
-    a.Print();
-    
-    // поиск максимального СЧ (обычный степенной метод)
-    EigenSolverResult max_result = PowerMethodMax(a, 1e-10, 1000);
-    std::cout << "максимальное СЧ: " << max_result.eigenvalue 
-              << " (точное: 10.0)\n";
-    std::cout << "число итераций: " << max_result.iterations << "\n\n";
-    
-    // поиск минимального СЧ со сдвигом
-    EigenSolverResult min_result = PowerMethodMinWithShift(a, 1e-10, 1000);
-    std::cout << "минимальное СЧ: " << min_result.eigenvalue 
-              << " (точное: 2.0)\n";
-    std::cout << "число итераций: " << min_result.iterations << "\n\n";
 }
 
 // --- главная функция ---

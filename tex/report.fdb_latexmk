@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1795110420.22563 "/home/lancer/Code/lab6_numeric/tex/report.tex" "report.pdf" "report" 1795110421.67499 0
+["pdflatex"] 1795689972.15909 "/home/lancer/Code/lab6_numeric/tex/report.tex" "report.pdf" "report" 1795689974.00391 0
   "../png/plot_1_separability.png" 1795109777.68898 209352 9905e36912bc0355628ac0c8e7ee0c9f ""
   "../png/plot_2_accuracy.png" 1795109779.76898 235210 0bac9c53f33bcb8c408b95c2203b965b ""
   "../png/plot_3_stability.png" 1795109781.40498 313451 157618e47d3c452fcbd66ee3dffe61c4 ""
@@ -24,7 +24,7 @@
   "/home/lancer/.texlive2025/texmf-var/fonts/tfm/lh/lh-t2a/larm1440.tfm" 1793849292.46064 3256 3daaa33cf35cf3f354983aa3214ecd7f ""
   "/home/lancer/.texlive2025/texmf-var/fonts/tfm/lh/lh-t2a/larm1728.tfm" 1793849293.58017 3252 92d08740ce00199d6cf9ff4aaada81d1 ""
   "/home/lancer/.texlive2025/texmf-var/fonts/tfm/lh/lh-t2a/latt1200.tfm" 1793849296.47952 1272 bf3bb5cc29880b269c8bcb412a1ac6e2 ""
-  "/home/lancer/Code/lab6_numeric/tex/report.tex" 1795110418.44542 17666 32628aee9482cc2a45f1cee54f8273dd ""
+  "/home/lancer/Code/lab6_numeric/tex/report.tex" 1795689970.98925 17664 ff51500626117e72a72709d635214173 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm" 1136768653 1536 74b7293ec3713bb7fdca8dd1bd1f469c ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -124,10 +124,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1769369718 41603 27f93b3067076450172040dcd57ca8b3 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1793849737 167669 091cdad19c2eb26526c0d1ba6cfec588 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793849764 2337164 7cb0ae1a6f8f5c4bac86906551eccc63 ""
-  "report.aux" 1795110421.60079 4297 d2b81629f13da6dc615cc0c9ea044ad1 "pdflatex"
-  "report.out" 1795110421.60479 4581 2578b89525f6ff181e1938400012e140 "pdflatex"
-  "report.tex" 1795110418.44542 17666 32628aee9482cc2a45f1cee54f8273dd ""
-  "report.toc" 1795110421.60829 1789 978cfb88a3c56711080ed70cf11434b2 "pdflatex"
+  "report.aux" 1795689973.90479 4297 d2b81629f13da6dc615cc0c9ea044ad1 "pdflatex"
+  "report.out" 1795689973.90879 4581 2578b89525f6ff181e1938400012e140 "pdflatex"
+  "report.tex" 1795689970.98925 17664 ff51500626117e72a72709d635214173 ""
+  "report.toc" 1795689973.91264 1789 978cfb88a3c56711080ed70cf11434b2 "pdflatex"
   (generated)
   "report.aux"
   "report.log"
